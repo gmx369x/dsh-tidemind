@@ -1,0 +1,20 @@
+{
+  "name": "dsh-tidemind",
+  "version": "0.7.0",
+  "description": "TideMind: one folder of Markdown notes that DeepSeek and Claude share. Reads PDF and Word files, searches your old chats, brings in your Claude Code projects, finds contradictions and shares folders, on your PC.",
+  "license": "MIT",
+  "author": "gmx369x",
+  "repository": { "type": "git", "url": "git+https://github.com/gmx369x/dsh-tidemind.git" },
+  "homepage": "https://github.com/gmx369x/dsh-tidemind#readme",
+  "bugs": { "url": "https://github.com/gmx369x/dsh-tidemind/issues" },
+  "keywords": ["dsh-plugin", "deepseek-harness", "memory", "notes", "markdown", "mcp"],
+  "type": "module",
+  "main": "./src/host.js",
+  "bin": { "tidemind-mcp": "./src/mcp.js" },
+  "exports": { ".": "./src/host.js", "./client": "./lib/client.js", "./package.json": "./package.json", "./cordis.patch.yml": "./cordis.patch.yml" },
+  "files": ["src", "lib", "cordis.patch.yml", "README.md"],
+  "engines": { "dsh": ">=0.3.0-rc.1 <0.5.0-0" },
+  "dsh": { "manifestVersion": 1, "bundle": { "patch": "./cordis.patch.yml" }, "client": { "platform": "web", "inject": ["@deepseek-ai/dsh-client-ui-slots", "@deepseek-ai/dsh-client-ui-chat"] } },
+  "peerDependencies": { "react": "^18.2.0 || ^19.0.0" },
+  "scripts": { "test": "node --test test/notes.test.js test/tools.test.js test/trap.test.js test/host.test.js test/page.test.js test/files.test.js test/chats.test.js test/health.test.js test/pack.test.js test/web.test.js test/connect.test.js test/claude.test.js test/links.test.js test/search.test.js test/keywords.test.js test/pages.test.js" }
+}
