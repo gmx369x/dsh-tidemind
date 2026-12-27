@@ -1,10 +1,10 @@
 <p align="center"><img src="assets/banner.webp" width="100%" alt="TideMind: one memory for DeepSeek and Claude, in files you own. Notes float as lights over a glowing whirlpool, connected by lightning."></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.7.0_early-2563eb" alt="Version 0.7.0, early version">
-  <img src="https://img.shields.io/badge/DeepSeek_Harness-0.3_and_0.4-0891b2" alt="For DeepSeek Harness 0.3 and 0.4">
-  <img src="https://img.shields.io/badge/automatic_tests-275-15803d" alt="275 automatic tests">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-64748b" alt="MIT licence"></a>
+  <img src="assets/badge-version.svg" alt="Version 0.7.0, early version">
+  <img src="assets/badge-harness.svg" alt="For DeepSeek Harness 0.3 and 0.4">
+  <img src="assets/badge-tests.svg" alt="275 automatic tests">
+  <a href="LICENSE"><img src="assets/badge-licence.svg" alt="MIT licence"></a>
 </p>
 
 <p align="center"><a href="#install">Install</a> · <a href="#see-what-belongs-together">Map</a> · <a href="#ask-your-documents">Documents</a> · <a href="#keep-it-tidy">Links and health</a> · <a href="#share-a-folder">Share</a> · <a href="#connect-claude-code">Claude Code</a> · <a href="#privacy">Privacy</a> · <a href="#limits">Limits</a> · <a href="GUIDE.md">Full guide</a></p>
