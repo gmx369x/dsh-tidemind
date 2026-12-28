@@ -56,6 +56,8 @@ export function openChats({ dir, set, roots = stores(), archive = makeArchive({ 
       const seen = new Set(), out = []; for (const c of [...chats.values()].sort((a, b) => ai && gone.has(a.key) - gone.has(b.key) || b.score - a.score || b.last - a.last)) { const same = `${c.r.at}|${c.r.ask.slice(0, 200)}`; if (seen.has(same)) continue; seen.add(same); const { r, ...v } = c; out.push({ ...v, ...gone.has(c.key) ? { away: true } : {}, asked: short(r.ask.replace(PASTED, ' '), 160), look: r.look === 1, turn: r.n, at: r.at, of: ask.length, line: best({ title: c.title, body: `${r.ask}\n\n${r.answer}` }, c.hit, 240).text }); if (out.length >= limit) break; }
       return out;
     },
+    // Everything that was answered between two moments, for the question what made something work again.
+    between(from, to) { const gone = away(); return get('SELECT t.*, c.key, c.app, c.title FROM turns t JOIN chats c ON c.key = t.chat WHERE t.at BETWEEN ? AND ? ORDER BY t.at LIMIT 2000', from, to).filter(r => !gone.has(r.key) && r.look !== 1 && r.answer).map(r => ({ key: r.key, app: r.app, title: r.title, n: r.n, at: r.at, answer: r.answer })); },
     // Old chats that clearly belong to a new message. Words that stand in many chats, such as "folder" or "module", say little.
     fits(text, skip = new Set()) {
       const found = api.search(text, { limit: 6, ai: true }).filter(c => !c.look && !c.away && c.hit.length >= 3 && !skip.has(label(c))); if (!found.length) return []; const { n } = get("SELECT count(*) n FROM chats WHERE turns > 0")[0] ?? { n: 1 };

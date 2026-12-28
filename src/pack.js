@@ -1,4 +1,5 @@
 // Knowledge packs: one folder of notes as one file for other people, and the safe way back in.
+import { shieldOf } from './shield.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { build, cleanName, parse } from './notes.js';
 import { KINDS, clean, idOf, look, visible } from './private.js';
@@ -8,7 +9,7 @@ import { unzip, zip } from './zip.js';
 export const MOST = 500, BIGGEST = 25e6;
 const no = (message, code = 'input') => Object.assign(new Error(message), { code }), low = s => s.normalize('NFC').toLowerCase(), one = (s, n) => visible(String(s ?? '')).replace(/\s+/g, ' ').trim().slice(0, n);
 // Only these facts of a note travel. Who wrote it, when and in which chat stays here.
-const HEAD = ['state', 'reason', 'tags', 'source', 'pages', 'part', 'parts', 'document', 'pages-off', 'pages-by'];
+const HEAD = ['state', 'reason', 'tags', 'source', 'pages', 'part', 'parts', 'document', 'pages-off', 'pages-by', 'trouble', 'shield'];
 const LINK = /(!?)\[\[([^[\]|#\n]{1,300})(#[^[\]|\n]{0,300})?(?:\|([^[\]\n]{0,300}))?\]\]|(!?)\[([^[\]\n]{0,300})\]\(<?((?!\w+:)[^()<>\n]{1,500})>?\)/g, INSIDE = /!\[([^[\]\n]{0,300})\]\(<?data:[^)\s]*>?\)/g;
 // Code may hold [[ ]] too, so links are only changed outside of it.
 export const outside = (body, work) => body.split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((p, i) => i % 2 ? p : work(p)).join('');
@@ -85,7 +86,7 @@ export function readPack(data) {
     if (file === key || /(?:^|\/)READ ME\.txt$/.test(file)) continue; if (raw === undefined || !file.startsWith(at) || !/\.md$/i.test(file)) { other++; continue; } if (notes.length >= MOST) throw no(WHY.big);
     const parts = file.slice(at.length).replace(/\.md$/i, '').split('/').map(p => cleanName(visible(p))).filter(Boolean), { head, body: b } = parse(raw), body = outside(visible(b), t => t.replace(/<!--[\s\S]*?(?:-->|$)|%%[\s\S]*?%%/g, '')).trim(); if (!parts.length || !body) continue; if (body.length < b.replace(/\r/g, '').trim().length) hidden++;
     const folder = parts.slice(0, -1).slice(0, 5).map(p => p.slice(0, 60).trim()), title = parts.at(-1); let path = [...folder, title].join('/'), i = 2; while (seen.has(low(path))) path = [...folder, `${title} ${i++}`].join('/'); seen.add(low(path));
-    const facts = Object.fromEntries(HEAD.filter(k => ['string', 'number'].includes(typeof head[k])).map(k => [k, one(head[k], 200)]).filter(([k, v]) => v && (k !== 'state' || ['new', 'chosen', 'dropped'].includes(v)) && (k !== 'document' || /^[0-9a-f]{32}$/.test(v)))); notes.push({ path, title, body, head: facts, was: parts.join('/') });
+    const facts = Object.fromEntries(HEAD.filter(k => ['string', 'number'].includes(typeof head[k])).map(k => [k, one(head[k], 200)]).filter(([k, v]) => v && (k !== 'state' || ['new', 'chosen', 'dropped'].includes(v)) && (k !== 'document' || /^[0-9a-f]{32}$/.test(v)) && (k !== 'trouble' || /^[0-9a-f]{10}(?: [0-9a-f]{10}){0,7}$/.test(v)) && (k !== 'shield' || shieldOf(v)))); notes.push({ path, title, body, head: facts, was: parts.join('/') });
     for (const l of [title, ...Object.values(facts), ...body.split('\n')]) if (warn.length < 30 && orders(l)) warn.push({ path, title, line: l.trim().slice(0, 240) });
   }
   if (!notes.length) throw no('This pack holds no notes.');

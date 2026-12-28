@@ -3,14 +3,22 @@
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { openChats } from './chats.js';
+import { openLearner } from './learn.js';
 import { openNotes } from './notes.js';
 import { home, readPlace } from './place.js';
+import { openPlace } from './where.js';
+import { openShield, shieldOf } from './shield.js';
 import { GUIDE, SPECS, makeTools, startText } from './tools.js';
 
 const flag = process.argv.indexOf('--folder'), fixed = flag > 0 ? process.argv[flag + 1] : undefined, WHO = 'Claude', chat = `claude-${Date.now().toString(36)}`;
 const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version, known = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const chats = openChats({ dir: home(), set: () => readPlace(), log: t => console.error(t) });
-let now; const notes = () => { const folder = fixed ?? readPlace().folder; if (!folder) return undefined; if (now?.folder !== folder) { const n = openNotes(folder, { log: t => console.error(t) }); now = { folder, notes: n, tools: makeTools(n, { who: WHO, self: () => readPlace().self !== false, chats }) }; } return now; };
+// Claude sees where a skill worked, on the same computer. It writes no proof: it does not tell TideMind what stopped it.
+const here = openPlace(home(), { keep: false }), learner = openLearner({ dir: home(), notes: () => now.notes, here, on: () => false }), shield = openShield(), learn = {
+  view: () => learner.view(here.quick({ commands: ['python', 'node'] })),
+  // Permissions and packages look different from inside another app, so only what is the same for all is looked at.
+  now: v => ['program', 'port'].includes(shieldOf(v)?.kind) ? shield.test(v) : undefined };
+let now; const notes = () => { const folder = fixed ?? readPlace().folder; if (!folder) return undefined; if (now?.folder !== folder) { const n = openNotes(folder, { log: t => console.error(t) }); now = { folder, notes: n, tools: makeTools(n, { who: WHO, self: () => readPlace().self !== false, chats, learn }) }; } return now; };
 const NONE = 'TideMind has no notes folder yet. The user can choose one on the TideMind page in DeepSeek Harness.';
 const send = m => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
 

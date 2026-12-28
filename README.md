@@ -1,13 +1,13 @@
 <p align="center"><img src="assets/banner.webp" width="100%" alt="TideMind: one memory for DeepSeek and Claude, in files you own. Notes float as lights over a glowing whirlpool, connected by lightning."></p>
 
 <p align="center">
-  <img src="assets/badge-version.svg" alt="Version 0.7.0, early version">
+  <img src="assets/badge-version.svg" alt="Version 1.0.2">
   <img src="assets/badge-harness.svg" alt="For DeepSeek Harness 0.3 and 0.4">
-  <img src="assets/badge-tests.svg" alt="275 automatic tests">
+  <img src="assets/badge-tests.svg" alt="318 automatic tests">
   <a href="LICENSE"><img src="assets/badge-licence.svg" alt="MIT licence"></a>
 </p>
 
-<p align="center"><a href="#install">Install</a> · <a href="#see-what-belongs-together">Map</a> · <a href="#ask-your-documents">Documents</a> · <a href="#keep-it-tidy">Links and health</a> · <a href="#share-a-folder">Share</a> · <a href="#connect-claude-code">Claude Code</a> · <a href="#privacy">Privacy</a> · <a href="#limits">Limits</a> · <a href="GUIDE.md">Full guide</a></p>
+<p align="center"><a href="#install">Install</a> · <a href="#see-what-belongs-together">Map</a> · <a href="#ask-your-documents">Documents</a> · <a href="#skills-that-grow">Skills</a> · <a href="#keep-it-tidy">Links and health</a> · <a href="#share-a-folder">Share</a> · <a href="#connect-claude-code">Claude Code</a> · <a href="#privacy">Privacy</a> · <a href="#limits">Limits</a> · <a href="GUIDE.md">Full guide</a></p>
 
 A new chat knows nothing about you. **TideMind gives your AI a memory that you can open, read and correct.** It is a plugin for DeepSeek Harness that keeps your wishes, decisions, projects and documents as plain Markdown files, and hands an AI the ones that fit the task.
 
@@ -20,6 +20,7 @@ A new chat knows nothing about you. **TideMind gives your AI a memory that you c
 - 💬 **Remembers old chats.** Search what was said before, and go back to it.
 - 🧭 **Brings in Claude Code projects.** Their notes stay up to date.
 - 🩺 **Finds contradictions.** Two prices for the same thing? You choose the right one.
+- 🛡️ **Learns from mistakes.** What helped twice becomes a skill that knows on which PC it works.
 - 📦 **Shares safely.** Make one file from a folder. Private details are shown and hidden first.
 - 🧠 **Not tied to one model.** It works through the model you choose in DeepSeek Harness. So far it is tested with DeepSeek.
 
@@ -58,6 +59,19 @@ Drop PDF files, Word files, web pages or a whole folder on the page. Headings, l
 
 Your originals are never changed. Scanned pages are read by the text reader of Windows, on your PC.
 
+## Skills that grow
+
+When something on your PC stops the AI, TideMind remembers what helped. Next time the AI gets the way out at once.
+
+**Mistake → Lesson → Skill → Shield.** A lesson that helped twice becomes a skill. A shield sees that the trouble is back before the AI runs into it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/skills-dark.webp">
+  <img src="assets/skills-light.webp" width="100%" alt="The Skills panel. A skill about temporary folders worked 6 times on this PC and needs 1 try instead of 3.5. On the map skills have bright cores.">
+</picture>
+
+A skill knows on which PC it worked, and says "not tried" on another one. All lessons and skills together cost at most 300 tokens per chat, with 10 or 10,000 of them. The numbers in the picture are invented.
+
 ## Keep it tidy
 
 **Links** shows notes that name each other but are not linked. One click links them. While you write, type `[[` for a note or `#` for a keyword.
@@ -93,7 +107,7 @@ Open **TideMind → Settings** and click **Connect Claude**. Then start a new Cl
 
 ## What it costs
 
-Saving, search, the map, documents, keywords and the health check need no AI. The three tools and their guide add about 800 tokens to a chat, plus the notes that fit. Two buttons use an AI, and they show the price first when they know it.
+Saving, search, the map, documents, keywords, skills and the health check need no AI. The three tools and their guide add about 1,200 tokens to a chat, plus the notes that fit. Two buttons use an AI, and they show the price first when they know it.
 
 ## Privacy
 

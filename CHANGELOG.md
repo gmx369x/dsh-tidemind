@@ -1,5 +1,48 @@
 # Changes
 
+## 1.0.2 (29 December 2026)
+
+- When an AI opens or finds a skill with a shield, TideMind looks again and says whether the trouble is there **right now**. The same goes for a skill you call with `/tide-`.
+- A sentence that was only true on one day, such as "The app is closed now", is left out of new lessons from old chats. In the lessons you have, the AI sees the day it was written and that it may not be true any more. Your notes themselves are not changed.
+
+## 1.0.1 (28 December 2026)
+
+- **Reading about an error is no error any more.** An error text in a note, a file, a web page, a log or an old chat is not taken for a new trouble. Only a command or a tool that was really stopped counts. This also holds inside `run_code`, in the background, and on a PC in another language.
+- Troubles that 1.0.0 wrote down by mistake go away by themselves. The true ones stay.
+- If you ask about an old trouble, its skill is offered even when the trouble is not there right now, and the AI is told so.
+- A skill counts as failed only when the same trouble stays. If the AI waits for your yes, that is no failure. If you call a skill by its name, it gets credit when it helps, also after a restart.
+- A package that was missing only because the AI had not written that file yet no longer asks for a lesson.
+- When TideMind reads many old chats, the chat that runs now is no longer forgotten, so its lesson gets its credit.
+- **Changes** shows "You" when you made a skill with the button.
+
+## 1.0.0 (28 December 2026)
+
+- **Shield.** Four tests, written into TideMind, see whether a known trouble is there right now: a permission entry that blocks the tools, a missing program, a port in use, a missing package. They only read. If a trouble that stops all tools is back, the AI hears it with your first message, with what helped last time.
+- A skill that fails goes to sleep. Of two for the same trouble, only the better one stays awake. One that is old and never helped rests until its trouble comes back. Your own notes stay as they are, and you can undo everything.
+- **Skills** is a new panel. It shows where each skill worked, how many tries it saved, and which troubles are back. Give this PC a name, and choose a PC to see what is proven there.
+- On the map a skill has a bright core that grows with its proof, and a ring if it has a shield. What does not fit goes dark.
+- Skills from a pack sleep until you click **Use it**. They never bring their proof.
+
+## 0.9.0
+
+- A lesson that helped twice becomes a **skill** by itself, without any AI. You can also click **Make a skill**.
+- A skill remembers on which PC, system and protection it worked. On another PC it says "not tried on this PC". Where it failed, it is not offered.
+- Type `/tide-` in a chat to call a skill by name. The AI gets no list of them, so they cost nothing until you use one.
+- Lessons and skills together cost at most 300 tokens per chat, with 10 or 10,000 of them.
+
+## 0.8.0
+
+- TideMind notices 16 kinds of trouble with the computer, across chats, and when the same thing works again.
+- If the way out was found in another chat, TideMind looks it up in your old chats and writes one lesson, with the place it comes from. Without a clear explanation it writes nothing.
+- When run_code itself is blocked, the way out stands in the hint, because the AI cannot open a note then.
+- Only a tidied error line is kept, on this PC, without your file names. You can switch it off in Settings.
+
+## 0.7.1
+
+- An AI can open one section of a long document, such as "5.2". It gets only that section.
+- Sub-agents get the lessons that fit their task, but nothing about you.
+- Fixed: at the end of a page an AI could be told to go on with the same page.
+
 ## 0.7.0 (28 December 2026)
 
 - Ask for a section by its number: "section 6.3", "chapter 4", "appendix C". TideMind finds the heading, its page and the text below it. Headings also count more in every search.

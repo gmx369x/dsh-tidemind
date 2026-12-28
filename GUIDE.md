@@ -15,14 +15,15 @@ Everything TideMind does, in detail. The short version is in the [README](README
 | --- | --- | --- |
 | Start of a chat | Your notes in `Me` and `Preferences` | 2,000 letters, once |
 | New task | Lessons, notes and old chats that fit it | 3 lessons, 3 other notes and 2 old chats, each once per chat |
-| An error of the computer, such as "Permission denied" | A lesson about it, if you have one | 1 lesson, once per task |
+| An error of the computer, such as "Permission denied" | The lesson or skill about it, if you have one | 1 per task |
+| Start of a chat, when a known trouble is back | What it is and what helped last time | Once per chat |
 | When it asks | Search, open and save | 3 tools |
 
-The tools and their guide add about 800 tokens to a chat. You can switch the first three off in Settings.
+The tools and their guide add about 1,200 tokens to a chat. Lessons and skills together add at most 300 more, however many you have. You can switch the first three off in Settings.
 
 ## Folders
 
-`Me`, `Preferences`, `Ideas`, `Projects`, `Decisions`, `Documents`, `Lessons`, `Tools`, `Conversations`, and any folder you add. Connect notes with `[[Title]]` or a `#keyword`. An idea can be new, chosen or dropped, with the reason.
+`Me`, `Preferences`, `Ideas`, `Projects`, `Decisions`, `Documents`, `Lessons`, `Skills`, `Tools`, `Conversations`, and any folder you add. Connect notes with `[[Title]]` or a `#keyword`. An idea can be new, chosen or dropped, with the reason.
 
 ### Links and keywords
 
@@ -104,6 +105,27 @@ Drop the ZIP file on the page. You see who it says it is from and can read every
 
 A pack has up to 500 notes and 25 MB. Without TideMind, any text editor or Obsidian can read it.
 
+## Skills
+
+When something on your computer stops the AI, TideMind remembers it, and what helped. You do nothing for this.
+
+1. **Mistake.** The same error stops the AI. TideMind keeps one tidied line of it on this PC. Only a command or tool that was really stopped counts, not a text about an error.
+2. **Lesson.** The AI finds the way out and saves it. If it was found in another chat, TideMind looks for the explanation in your old chats. Without a clear one it writes nothing.
+3. **Skill.** The lesson helped a second time. It moves to `Skills` by itself.
+4. **Shield.** For four kinds of trouble, TideMind can see that it is back before the AI runs into it. When the AI opens the skill, it hears whether the trouble is there right now.
+
+Open **Skills** to see them all.
+
+- **It knows where it worked.** A skill counts its successes for each PC, with the system, the protection and the versions. On another PC it says "not tried on this PC". Where it failed, no AI gets it.
+- **Name this PC**, and add places such as Office, if things differ there.
+- **Copy its command** gives you `/tide-…`. Type it in a chat to use the skill yourself.
+- **Let it sleep** and **Wake it up** decide whether an AI gets it. A skill that fails goes to sleep by itself.
+- **Two PCs:** put the notes folder on both, for example with OneDrive. Each PC writes only its own proof.
+- **A skill never gives permission.** The AI must still ask you before it changes settings or permissions, deletes, installs or sends something.
+- **Forget them** removes the list of errors. Your lessons and skills stay.
+
+Switch it off under **Settings → Learn from what stops it**.
+
 ## With TideCheck
 
 When [TideCheck](https://github.com/gmx369x/dsh-tidecheck) 0.4.5 or newer finds a mistake and DeepSeek fixes it, TideMind saves a lesson. TideMind works without TideCheck too.
@@ -143,6 +165,8 @@ TideMind works with every model you can choose in DeepSeek Harness, not only Dee
 
 - An AI can write something wrong in a note about your work. Look at Changes now and then.
 - Very new. Tested on Windows only.
+- A success is counted when the same command works again after the AI had the lesson. That is a good sign, not a proof that the lesson was the reason.
+- A lesson from an old chat was not checked by anybody. It says so, and names the chat.
 - Search finds words, not meanings.
 - Old chats and projects: only from DeepSeek Harness and Claude Code on this PC, not from the claude.ai website. Files of a project longer than 200,000 letters are left out.
 

@@ -6,7 +6,7 @@ import { hide, labels, PARTWORD, sections, seek, tokens } from './words.js';
 import { connect, key as wordKey, wordsOf } from './keywords.js';
 import { finder, relink, retag, telling } from './links.js';
 
-export const FOLDERS = ['Me', 'Preferences', 'Ideas', 'Projects', 'Decisions', 'Documents', 'Lessons', 'Tools', 'Conversations'];
+export const FOLDERS = ['Me', 'Preferences', 'Ideas', 'Projects', 'Decisions', 'Documents', 'Lessons', 'Skills', 'Tools', 'Conversations'];
 // Notes that other people made. They are read, never changed by an AI, and never sent at the start of a chat.
 export const PACKS = 'Packs';
 export const INBOX = 'Inbox', RULES = ['both', 'deepseek', 'claude', 'private'], IDEA = ['new', 'chosen', 'dropped'];
@@ -184,10 +184,11 @@ export function openNotes(root, { now = Date.now, log = () => {} } = {}) {
     async graph() {
       await fresh(); const r = await rules(), live = notes.filter(n => n.top !== INBOX), index = new Map(live.map((n, i) => [n.path, i])), tops = new Set([...FOLDERS, ...live.map(n => n.top)]);
       // A part of a long document belongs to its main note, whatever kind of file it came from. Without the main note it stands alone.
+      const said = new Map(live.map((n, i) => [n, i]).filter(([n]) => n.top === 'Conversations' && n.head.chat).map(([n, i]) => [String(n.head.chat).slice(2), i])), from = n => ['Lessons', 'Skills'].includes(n.top) && n.head.chat ? said.get(String(n.head.chat).replace(/^session-/, '')) : undefined;
       const mains = new Map(); for (const n of live) if (n.head.document && !n.head.part) { const k = `${n.head.document}|${n.head.pack ?? ''}`; mains.set(k, [...mains.get(k) ?? [], n]); }
       const mainOf = n => { if (!n.head.part || !n.head.document) return undefined; const l = mains.get(`${n.head.document}|${n.head.pack ?? ''}`) ?? [], m = l.find(o => low(o.path.replace(/\.md$/i, '')) === low(n.folder)) ?? (l.length === 1 ? l[0] : undefined); return m && index.get(m.path); };
       return { root, more, folders: [...tops].filter(Boolean).map(name => ({ name, rule: r[name] ?? 'both' })), waiting: notes.length - live.length,
-        notes: live.map(n => ({ path: n.path, title: n.title, name: called(n), top: n.top, added: n.added, by: n.head.by, state: n.head.state, of: mainOf(n), part: n.head.part ? parseInt(n.head.part, 10) || undefined : undefined, pages: n.head.document && !n.head.part && +n.head.pages || undefined, links: n.links.map(l => index.get(l)).filter(i => i !== undefined) })) };
+        notes: live.map(n => ({ path: n.path, title: n.title, name: called(n), top: n.top, added: n.added, by: n.head.by, state: n.head.state, of: mainOf(n), part: n.head.part ? parseInt(n.head.part, 10) || undefined : undefined, pages: n.head.document && !n.head.part && +n.head.pages || undefined, asleep: n.head.state === 'asleep' || undefined, links: [...new Set([...n.links.map(l => index.get(l)), from(n)])].filter(i => i !== undefined) })) };
     },
     // The words that connect notes on the map. The words of a note are kept until it changes, so this is quick.
     async keywords() {
@@ -260,7 +261,7 @@ export function openNotes(root, { now = Date.now, log = () => {} } = {}) {
       return [...first.slice(0, limit), ...rest.slice(0, Math.max(0, limit - first.length))].sort((a, b) => b.score - a.score || b.note.changed - a.note.changed).map(o => { const b = best(o.note, o.hit, 220, o.section); return { ...o, line: b.text, page: b.page }; });
     },
     // Saving by an AI. `trusted` means: these are the user's own words. Everything else waits in the inbox.
-    async save({ who, folder, title, text: body, version, trusted = false, wait = true, chat, source, why, keywords }) {
+    async save({ who, folder, title, text: body, version, trusted = false, wait = true, chat, source, why, keywords, extra = {} }) {
       const tags = String(keywords ?? '').split(/[,;\n]+/).map(t => t.replace(/[^\p{L}\p{M}\p{N}\s+#'’-]+/gu, ' ').replace(/\s+/g, ' ').trim()).filter(t => t && t.length <= 40).slice(0, 6).join(', ') || undefined;
       folder = cleanFolder(folder); title = cleanName(String(title ?? '').replace(/\.md$/i, '')); body = String(body ?? '').replace(/\r\n?/g, '\n').trim();
       if (!title || !body) return { status: 'refused', why: 'Give a title and a text.' };
@@ -274,16 +275,30 @@ export function openNotes(root, { now = Date.now, log = () => {} } = {}) {
         if (same && !version) return { status: 'exists', path: same.path };
         if (old && old.body === body) return { status: 'saved', path: old.path, same: true };
         if (old?.head.document) return { status: 'refused', why: `"${old.path}" is the text of the user's file and stays as it is. Write a note of your own and link to it.` };
-        const conflict = old && version !== old.version, head = { by: who, added: day(now()), chat, source, tags };
+        const conflict = old && version !== old.version, head = { by: who, added: day(now()), chat, source, tags, ...extra };
         if (conflict && !wait) return { status: 'changed', path: old.path };
         if (!trusted || conflict) {
           const again = notes.find(n => n.top === INBOX && low(String(n.head.for ?? '')) === low(path)); if (again && again.body === body) return { status: 'inbox', path: again.path, same: true };
           const to = free(INBOX, title); await change(to, build(body, { ...head, for: old?.path ?? path, why: conflict ? 'The note was changed in the meantime, so both versions are kept.' : why, version: old && version }), who, 'suggested'); return { status: 'inbox', path: to, conflict };
         }
-        if (old) { const p = parse(await text(await full(old.path))); await change(old.path, build(body, { ...p.head, ...(tags ? { tags } : {}), changed: day(now()), 'changed-by': who }, p.lines), who, 'changed'); return { status: 'saved', path: old.path, changed: true }; }
+        if (old) { const p = parse(await text(await full(old.path))); await change(old.path, build(body, { ...p.head, ...(tags ? { tags } : {}), ...extra, ...(p.head.proof ? { proof: p.head.proof } : {}), changed: day(now()), 'changed-by': who }, p.lines), who, 'changed'); return { status: 'saved', path: old.path, changed: true }; }
         await change(path, build(body, head), who, 'added'); return { status: 'saved', path };
       });
     },
+    // Facts in the head of a note, such as "this skill sleeps". With `to` the note also gets another folder. The user sees one change and can undo it.
+    async mark(path, facts, { to, who = 'TideMind' } = {}) {
+      return locked(async () => {
+        await fresh(true); let n = need(path); if (n.top === INBOX || n.head.document) throw oops('input', 'This note cannot be a skill.'); const p = parse(await text(await full(n.path))), head = { ...p.head, ...facts }, next = build(p.body, head, p.lines.filter(l => { const k = /^([\w-]+):/.exec(l)?.[1]; return !k || !Object.hasOwn(facts, k) || facts[k] !== undefined; }));
+        await change(n.path, next, who, 'changed', to ? { quiet: true } : {}); if (!to || low(cleanFolder(to)) === low(n.folder)) return n.path;
+        await fresh(true); n = need(path); return (await place(n, free(cleanFolder(to), n.title), who, 'moved')).path;
+      });
+    },
+    // Where a skill worked. Each computer writes only its own file, so a folder that two computers share never gets two versions of one file.
+    async proof() {
+      let files; try { files = (await readdir(join(own, 'proof'))).filter(f => /^[0-9a-f]{12}\.json$/.test(f)).slice(0, 50); } catch { return []; }
+      const out = []; for (const f of files) { const v = await json(`proof/${f}`, {}); if (v && typeof v.skills === 'object' && v.skills) out.push({ pc: f.slice(0, 12), name: String(v.name ?? '').slice(0, 40), skills: v.skills }); } return out;
+    },
+    async prove(pc, work) { if (!/^[0-9a-f]{12}$/.test(pc)) return; return locked(async () => { const f = `proof/${pc}.json`, v = await json(f, {}), next = work({ name: String(v.name ?? ''), skills: v.skills && typeof v.skills === 'object' ? v.skills : {} }); if (next) await put(join(own, f), JSON.stringify(next)); }); },
     // The note TideMind writes about a finished chat. It changes it only while nobody else did, and never brings a removed one back.
     async keep({ path, version, title, folder, text: body, chat, by, force, quiet }) {
       title = cleanName(title) || 'Chat'; folder = cleanFolder(folder); body = hide(String(body)).text.trim(); if (!body) return {};
@@ -457,6 +472,23 @@ const PAGE = /^\*Page (\d+)\*$/;
 // A heading, or a short line that begins with the number of a section, because many PDF files have no real headings. A line of a table of contents ends with its page.
 const headOf = l => { const m = /^#{1,6}\s+(.+)$/.exec(l); if (m) return { text: m[1], real: 1 }; return l.length < 100 && /^\d+(?:\.\d+)+[.)]?\s+\p{Lu}/u.test(l) && !/[\d.,;]\s*$/.test(l) ? { text: l, real: 0 } : undefined; };
 export const pageAt = (body, at) => { let n; for (const m of body.slice(0, at).matchAll(/^\*Page (\d+)\*$/gm)) n = +m[1]; return n; };
+// Where a section begins and ends, in the parts of a document. `want` is a number such as "5.2", or the words of a heading. A real heading wins against a line that only looks like one.
+const same = s => String(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export function headsOf(body) { const out = []; let at = 0; for (const l of body.split('\n')) { const h = headOf(l); if (h) { const names = labels(h.text); out.push({ at, text: flat(h.text), names, real: h.real, deep: h.real ? /^#+/.exec(l)[0].length : (names[0] ?? '').split('.').length }); } at += l.length + 1; } return out; }
+// In a file with odd levels, 5.3 can stand deeper than 5.2 and still be the next section. A step "1." inside 5.2 is not.
+const leaves = (own, h) => { if (!/^\d/.test(own ?? '') || !/^\d/.test(h ?? '')) return false; return h.includes('.') || +h === +own.split('.')[0] + 1; };
+export function sectionIn(list, want) {
+  const w = String(want ?? '').trim(), ask = new Set([...sections(w), ...labels(w)]), said = same(w); if (!said) return undefined; let good;
+  const all = list.flatMap((n, i) => headsOf(n.body).map(h => ({ ...h, i })));
+  for (const h of all) {
+    const t = same(h.text), bare = same(h.text.replace(/^[\d.]+[.:)]?\s+/, '')), number = h.names.some(k => ask.has(k)) ? 4 : 0, words = t === said || bare === said ? 3 : said.length > 3 && ` ${t} `.includes(` ${said} `) ? 2 : t.length > 3 && !ask.size && ` ${said} `.includes(` ${t} `) ? 1 : 0, k = Math.max(number, words) && Math.max(number, words) + (number && words ? 1 : 0) + h.real * .5;
+    if (k > (good?.k ?? 0)) good = { ...h, k };
+  }
+  if (!good) return undefined;
+  // It ends at the next heading that is not inside it.
+  const own = good.names[0], inside = h => own && h.names.some(k => k.startsWith(own + '.')) || good.real && h.real && h.deep > good.deep && !leaves(own, h.names[0]) || good.real && !h.real && !h.names.length, next = all.slice(all.findIndex(h => h.i === good.i && h.at === good.at) + 1).find(h => !inside(h));
+  return { i: good.i, at: good.at, text: good.text, name: own, end: next && next.i === good.i ? list[good.i].body.slice(0, next.at).replace(/(?:\s*\n\*Page \d+\*)+\s*$/, '').length : undefined, on: !next || next.i !== good.i ? next ? next.at > 40 || next.i > good.i + 1 : good.i < list.length - 1 : false };
+}
 // The place in a note that fits best, and its page. A row of a table is told with the names of its columns.
 // Lines TideMind wrote itself say nothing about the subject.
 const FILLER = /^(?:Part of \[\[|\*TideMind keeps this list)/;
