@@ -16,5 +16,5 @@
   "engines": { "dsh": ">=0.3.0-rc.1 <0.5.0-0" },
   "dsh": { "manifestVersion": 1, "bundle": { "patch": "./cordis.patch.yml" }, "client": { "platform": "web", "inject": ["@deepseek-ai/dsh-client-ui-slots", "@deepseek-ai/dsh-client-ui-chat"] } },
   "peerDependencies": { "react": "^18.2.0 || ^19.0.0" },
-  "scripts": { "test": "node --test test/notes.test.js test/tools.test.js test/trap.test.js test/host.test.js test/page.test.js test/files.test.js test/chats.test.js test/health.test.js test/pack.test.js test/web.test.js test/connect.test.js test/claude.test.js test/links.test.js test/search.test.js test/keywords.test.js test/pages.test.js test/learn.test.js test/shield.test.js test/scale.test.js" }
+  "scripts": { "test": "node --test --test-concurrency=4 test/notes.test.js test/tools.test.js test/trap.test.js test/host.test.js test/page.test.js test/files.test.js test/chats.test.js test/health.test.js test/pack.test.js test/web.test.js test/connect.test.js test/claude.test.js test/links.test.js test/search.test.js test/keywords.test.js test/pages.test.js test/learn.test.js test/moment.test.js test/shield.test.js test/scale.test.js" }
 }
